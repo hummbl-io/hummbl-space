@@ -8,3 +8,5 @@
 - Base120 metrics and computed Topology Index.
 - HUMMBL-space projection, IDW field, contours, hillshade.
 - First observed mark: `team:hummbl-llc` (single rater, low confidence).
+- Observed repo marks: `hummbl-space`, `hummbl-topography`, `hummbl-topology`.
+- `OBSERVED_MARKS` catalog.

@@ -26,3 +26,9 @@ export { contourAt, contourLevels } from "./contour.ts";
 export type { Polyline } from "./contour.ts";
 export { hillshade } from "./hillshade.ts";
 export { HUMMBL_LLC_MARK } from "./fixtures/hummbl-llc.ts";
+export {
+  HUMMBL_SPACE_REPO_MARK,
+  HUMMBL_TOPOGRAPHY_REPO_MARK,
+  HUMMBL_TOPOLOGY_REPO_MARK,
+} from "./fixtures/repos.ts";
+export { OBSERVED_MARKS } from "./fixtures/observed.ts";

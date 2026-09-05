@@ -14,4 +14,4 @@ npm test
 npm run typecheck
 ```
 
-First observed mark: `HUMMBL_LLC_MARK` (`docs/observed/hummbl-llc.md`).
+Observed catalog: `OBSERVED_MARKS` (team HUMMBL, LLC + the three atlas repos). Same rater — not inter-rater. See `docs/observed/`.

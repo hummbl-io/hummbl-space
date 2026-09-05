@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { HUMMBL_LLC_MARK } from "./fixtures/hummbl-llc.ts";
+import { OBSERVED_MARKS } from "./fixtures/observed.ts";
 import { topologyIndex } from "./metrics.ts";
 import { MarkError, parseMark } from "./validate.ts";
 
@@ -76,4 +77,17 @@ test("HUMMBL LLC fixture is a valid observed team mark", () => {
   assert.equal(HUMMBL_LLC_MARK.kind, "team");
   assert.equal(HUMMBL_LLC_MARK.provenance.status, "observed");
   assert.equal(HUMMBL_LLC_MARK.scores.topology, topologyIndex(family));
+});
+
+test("observed catalog has unique ids and every entry parses as observed", () => {
+  const ids = OBSERVED_MARKS.map((m) => m.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.includes("team:hummbl-llc"));
+  assert.ok(ids.includes("repo:hummbl-space"));
+  for (const mark of OBSERVED_MARKS) {
+    const parsed = parseMark(mark);
+    assert.equal(parsed.provenance.status, "observed");
+    assert.ok(parsed.provenance.rater);
+    assert.ok(parsed.provenance.rubric);
+  }
 });
