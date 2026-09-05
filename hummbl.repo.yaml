@@ -1,0 +1,39 @@
+schema: "hummbl-repo-manifest@0.1"
+
+repo:
+  full_name: "hummbl-io/hummbl-space"
+  name: "hummbl-space"
+  visibility: "private"
+  default_branch: "main"
+  status: "experimental"
+
+purpose:
+  type: "library"
+  summary: "Mark contract and HUMMBL-space terrain kernel for Topology and Topography."
+  source_of_record: "git"
+
+authority:
+  steward: "HUMMBL, LLC"
+  approving_human: "Reuben Bowlby"
+  codeowners: ".github/CODEOWNERS"
+  agents_file: "AGENTS.md"
+
+governance:
+  agents_required: true
+  krineia_required: false
+  model_provider_neutral: true
+
+validation:
+  command: "npm test && npm run typecheck"
+  required_before_merge: true
+  required_before_release: true
+
+docs:
+  readme: "README.md"
+  agents: "AGENTS.md"
+  changelog: "CHANGELOG.md"
+
+repository_settings:
+  default_branch: "main"
+  visibility: "private"
+  archived: false

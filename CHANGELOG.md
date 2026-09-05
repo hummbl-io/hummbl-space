@@ -1,0 +1,10 @@
+# Changelog
+
+## [0.0.1] - 2026-09-05
+
+### Added
+
+- Mark contract with synthetic | observed provenance.
+- Base120 metrics and computed Topology Index.
+- HUMMBL-space projection, IDW field, contours, hillshade.
+- First observed mark: `team:hummbl-llc` (single rater, low confidence).
