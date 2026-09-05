@@ -6,6 +6,7 @@ export type {
   MetricId,
   Provenance,
   ProvenanceStatus,
+  Rating,
   Scores,
 } from "./types.ts";
 export {
@@ -17,7 +18,16 @@ export {
   topologyIndex,
   withTopologyIndex,
 } from "./metrics.ts";
-export { MarkError, assertMark, parseMark, parseProvenance, parseScores } from "./validate.ts";
+export {
+  MarkError,
+  assertMark,
+  parseMark,
+  parseProvenance,
+  parseRating,
+  parseScores,
+} from "./validate.ts";
+export { layoutCatalog, marksForSource } from "./layout.ts";
+export type { FieldSource, LaidOutMark } from "./layout.ts";
 export { boundsOf, project, spacePoint } from "./project.ts";
 export type { Projected, SpaceBounds, SpacePoint } from "./project.ts";
 export { idwGrid, sampleBilinear } from "./field.ts";

@@ -33,10 +33,20 @@ export type Provenance = {
   notes?: string;
 };
 
+/** Extra rater. Not averaged into `scores` — those stay the primary rating. */
+export type Rating = {
+  rater: string;
+  asOf: string;
+  scores: Scores;
+  notes?: string;
+};
+
 export type Mark = {
   id: string;
   kind: MarkKind;
   name: string;
+  /** Primary rating (first published). Additional raters go in `ratings`. */
   scores: Scores;
   provenance: Provenance;
+  ratings?: Rating[];
 };

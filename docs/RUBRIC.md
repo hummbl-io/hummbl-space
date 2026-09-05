@@ -15,3 +15,5 @@ Scale: 0–100 integer. Bands:
 Each family score needs a one-line evidence cite (path or artifact). Topology Index is computed (`topologyIndex`), never assigned by hand.
 
 Observed marks **must** set `provenance.rater` and `provenance.rubric`.
+
+Additional raters use `ratings[]` (see `docs/observed/_second-rater.md`). Those scores are stored, not averaged into `scores`.

@@ -10,3 +10,5 @@
 - First observed mark: `team:hummbl-llc` (single rater, low confidence).
 - Observed repo marks: `hummbl-space`, `hummbl-topography`, `hummbl-topology`.
 - `OBSERVED_MARKS` catalog.
+- `layoutCatalog` reprojects a subset so observed marks can fill the plane.
+- Optional `ratings[]` for additional raters (not averaged). Second-rater template.

@@ -79,6 +79,33 @@ test("HUMMBL LLC fixture is a valid observed team mark", () => {
   assert.equal(HUMMBL_LLC_MARK.scores.topology, topologyIndex(family));
 });
 
+test("additional ratings cannot reuse the primary rater", () => {
+  assert.throws(
+    () =>
+      parseMark({
+        id: "team:x",
+        kind: "team",
+        name: "X",
+        scores: family,
+        provenance: {
+          status: "observed",
+          source: "x.md",
+          asOf: "2026-09-05",
+          rater: "grok-build",
+          rubric: "RUBRIC.md",
+        },
+        ratings: [
+          {
+            rater: "grok-build",
+            asOf: "2026-09-05",
+            scores: family,
+          },
+        ],
+      }),
+    /repeat/,
+  );
+});
+
 test("observed catalog has unique ids and every entry parses as observed", () => {
   const ids = OBSERVED_MARKS.map((m) => m.id);
   assert.equal(new Set(ids).size, ids.length);

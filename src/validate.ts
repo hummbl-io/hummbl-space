@@ -1,5 +1,13 @@
 import { FAMILIES, topologyIndex } from "./metrics.ts";
-import type { FamilyId, Mark, MarkKind, Provenance, ProvenanceStatus, Scores } from "./types.ts";
+import type {
+  FamilyId,
+  Mark,
+  MarkKind,
+  Provenance,
+  ProvenanceStatus,
+  Rating,
+  Scores,
+} from "./types.ts";
 
 const KINDS: MarkKind[] = ["country", "team", "repo", "session"];
 const STATUSES: ProvenanceStatus[] = ["synthetic", "observed"];
@@ -74,6 +82,27 @@ export function parseScores(input: unknown): Scores {
   return { ...family, topology: given };
 }
 
+export function parseRating(input: unknown): Rating {
+  if (!isRecord(input)) throw new MarkError("rating must be an object");
+  const rater = input.rater;
+  if (typeof rater !== "string" || rater.trim() === "") {
+    throw new MarkError("rating.rater is required");
+  }
+  const asOf = input.asOf;
+  if (typeof asOf !== "string" || !DATE.test(asOf)) {
+    throw new MarkError("rating.asOf must be YYYY-MM-DD");
+  }
+  const rating: Rating = {
+    rater: rater.trim(),
+    asOf,
+    scores: parseScores(input.scores),
+  };
+  if (typeof input.notes === "string" && input.notes.trim()) {
+    rating.notes = input.notes.trim();
+  }
+  return rating;
+}
+
 export function parseMark(input: unknown): Mark {
   if (!isRecord(input)) throw new MarkError("mark must be an object");
   const id = input.id;
@@ -88,13 +117,23 @@ export function parseMark(input: unknown): Mark {
   if (typeof name !== "string" || name.trim() === "") {
     throw new MarkError("name is required");
   }
-  return {
+  const mark: Mark = {
     id: id.trim(),
     kind: kind as MarkKind,
     name: name.trim(),
     scores: parseScores(input.scores),
     provenance: parseProvenance(input.provenance),
   };
+  if (input.ratings !== undefined) {
+    if (!Array.isArray(input.ratings)) throw new MarkError("ratings must be an array");
+    mark.ratings = input.ratings.map(parseRating);
+    for (const extra of mark.ratings) {
+      if (extra.rater === mark.provenance.rater) {
+        throw new MarkError("ratings cannot repeat provenance.rater — that is scores");
+      }
+    }
+  }
+  return mark;
 }
 
 export function assertMark(mark: Mark): Mark {
