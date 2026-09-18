@@ -4,7 +4,7 @@
 - **kind**: team
 - **asOf**: 2026-09-05
 - **rater**: grok-build (single rater)
-- **rubric**: `docs/RUBRIC.md`
+- **rubric**: `docs/research/RUBRIC.md`
 - **confidence**: low — first mark, no inter-rater, evidence is fleet artifacts not a field study
 
 Not a country. Not Fitness Profile modes.

@@ -22,7 +22,7 @@ export const HUMMBL_LLC_MARK: Mark = parseMark({
     source: "docs/observed/hummbl-llc.md",
     asOf: "2026-09-05",
     rater: "grok-build",
-    rubric: "docs/RUBRIC.md",
+    rubric: "docs/research/RUBRIC.md",
     notes:
       "Single-rater first mark from fleet artifacts. Low confidence. Not a country score. Not Fitness Profile modes.",
   },

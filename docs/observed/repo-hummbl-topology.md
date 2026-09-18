@@ -4,7 +4,7 @@
 - **kind**: repo
 - **asOf**: 2026-09-05
 - **rater**: grok-build (same rater as `team:hummbl-llc`, not independent)
-- **rubric**: `docs/RUBRIC.md`
+- **rubric**: `docs/research/RUBRIC.md`
 
 | Family | Score | Evidence |
 |---|---|---|

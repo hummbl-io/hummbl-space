@@ -3,7 +3,7 @@ import type { Mark } from "../types.ts";
 
 const asOf = "2026-09-05";
 const rater = "grok-build";
-const rubric = "docs/RUBRIC.md";
+const rubric = "docs/research/RUBRIC.md";
 
 export const HUMMBL_SPACE_REPO_MARK: Mark = parseMark({
   id: "repo:hummbl-space",
