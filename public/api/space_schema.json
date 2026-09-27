@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://space.hummbl.dev/api/space_schema.json",
+  "title": "HUMMBL Space Schema",
+  "description": "3D coordinate projection, mark scoring contract, and terrain boundary schema for HUMMBL Topology & Topography.",
+  "type": "object",
+  "required": [
+    "space_point",
+    "mark_contract",
+    "bounds"
+  ],
+  "properties": {
+    "space_point": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "description": "Composition - Decomposition"
+        },
+        "y": {
+          "type": "number",
+          "description": "Perspective - Inversion"
+        },
+        "z": {
+          "type": "number",
+          "description": "Topology Index"
+        }
+      }
+    },
+    "mark_contract": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "scores",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "repo",
+            "organization",
+            "agent",
+            "corpus"
+          ]
+        },
+        "scores": {
+          "type": "object",
+          "required": [
+            "perspective",
+            "inversion",
+            "composition",
+            "decomposition",
+            "recursion",
+            "systems"
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "required": [
+            "status",
+            "rater",
+            "asOf",
+            "rubric"
+          ]
+        }
+      }
+    },
+    "bounds": {
+      "type": "object",
+      "required": [
+        "xMin",
+        "xMax",
+        "yMin",
+        "yMax",
+        "zMin",
+        "zMax"
+      ]
+    }
+  }
+}

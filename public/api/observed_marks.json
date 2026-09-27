@@ -1,0 +1,98 @@
+[
+  {
+    "id": "repo:hummbl-space",
+    "kind": "repo",
+    "name": "hummbl-space",
+    "scores": {
+      "perspective": 70,
+      "inversion": 82,
+      "composition": 68,
+      "decomposition": 88,
+      "recursion": 60,
+      "systems": 76
+    },
+    "computed": {
+      "x": -20,
+      "y": -12,
+      "topology_index": 74.0
+    },
+    "provenance": {
+      "status": "observed",
+      "rater": "grok-build",
+      "asOf": "2026-09-05",
+      "rubric": "docs/RUBRIC.md"
+    }
+  },
+  {
+    "id": "repo:hummbl-topography",
+    "kind": "repo",
+    "name": "hummbl-topography",
+    "scores": {
+      "perspective": 78,
+      "inversion": 72,
+      "composition": 64,
+      "decomposition": 70,
+      "recursion": 55,
+      "systems": 70
+    },
+    "computed": {
+      "x": -6,
+      "y": 6,
+      "topology_index": 68.2
+    },
+    "provenance": {
+      "status": "observed",
+      "rater": "grok-build",
+      "asOf": "2026-09-05",
+      "rubric": "docs/RUBRIC.md"
+    }
+  },
+  {
+    "id": "repo:hummbl-topology",
+    "kind": "repo",
+    "name": "hummbl-topology",
+    "scores": {
+      "perspective": 66,
+      "inversion": 70,
+      "composition": 60,
+      "decomposition": 64,
+      "recursion": 80,
+      "systems": 85
+    },
+    "computed": {
+      "x": -4,
+      "y": -4,
+      "topology_index": 70.8
+    },
+    "provenance": {
+      "status": "observed",
+      "rater": "grok-build",
+      "asOf": "2026-09-05",
+      "rubric": "docs/RUBRIC.md"
+    }
+  },
+  {
+    "id": "team:hummbl-llc",
+    "kind": "organization",
+    "name": "HUMMBL, LLC",
+    "scores": {
+      "perspective": 85,
+      "inversion": 80,
+      "composition": 75,
+      "decomposition": 78,
+      "recursion": 72,
+      "systems": 90
+    },
+    "computed": {
+      "x": -3,
+      "y": 5,
+      "topology_index": 80.0
+    },
+    "provenance": {
+      "status": "observed",
+      "rater": "grok-build",
+      "asOf": "2026-09-05",
+      "rubric": "docs/RUBRIC.md"
+    }
+  }
+]

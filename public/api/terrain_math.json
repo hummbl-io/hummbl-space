@@ -1,0 +1,24 @@
+{
+  "interpolation": {
+    "method": "Inverse Distance Weighting (IDW)",
+    "formula": "z(x,y) = sum(w_i * z_i) / sum(w_i), where w_i = 1 / d(p, p_i)^power",
+    "default_power": 2.0,
+    "smoothing_factor": 0.05
+  },
+  "contours": {
+    "method": "Marching Squares",
+    "interval_units": 10.0,
+    "levels": [
+      50,
+      60,
+      70,
+      80,
+      90
+    ]
+  },
+  "hillshade": {
+    "azimuth_deg": 315.0,
+    "altitude_deg": 45.0,
+    "formula": "255.0 * ((cos(zenith) * cos(slope)) + (sin(zenith) * sin(slope) * cos(azimuth - aspect)))"
+  }
+}
