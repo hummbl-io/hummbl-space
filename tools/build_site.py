@@ -1,0 +1,924 @@
+#!/usr/bin/env python3
+"""
+Build script for HUMMBL Space 3D Manifold & Terrain Kernel static SPA and Cloudflare Pages deployment package.
+Generates:
+  - public/index.html (3D Manifold Visualizer, Mark Projector, IDW Field & Contours, Observed Catalog)
+  - public/api/space_axes.json (Coordinate axes, mathematical definitions, bounds)
+  - public/api/observed_marks.json (Canonical observed marks for fleet repos and org entities)
+  - public/api/terrain_math.json (IDW algorithm parameters, marching squares contours, hillshade)
+  - public/api/space_schema.json (JSON Schema for SpacePoint, Mark, and Bounds)
+  - wrangler.toml
+  - .github/workflows/deploy-pages.yml
+"""
+
+import json
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+PUBLIC_DIR = REPO_ROOT / "public"
+API_DIR = PUBLIC_DIR / "api"
+
+SPACE_AXES = {
+    "axes": [
+        {
+            "axis": "X (East / Longitude)",
+            "formula": "Composition - Decomposition",
+            "range": "[-100, 100]",
+            "interpretation": "Negative = High decomposition/analytical reduction; Positive = High synthesis/compositional integration."
+        },
+        {
+            "axis": "Y (North / Latitude)",
+            "formula": "Perspective - Inversion",
+            "range": "[-100, 100]",
+            "interpretation": "Negative = High inversion/adversarial stress testing; Positive = Broad multi-stakeholder perspective."
+        },
+        {
+            "axis": "Z (Up / Elevation)",
+            "formula": "Topology Index = (Mean(Scores) * 0.5) + (Spread(Scores) * 0.3) + (Balance(Scores) * 0.2)",
+            "range": "[0, 100]",
+            "interpretation": "Systemic dimensional maturity and topological elevation across the Base120 manifold."
+        }
+    ],
+    "families": [
+        "perspective",
+        "inversion",
+        "composition",
+        "decomposition",
+        "recursion",
+        "systems"
+    ]
+}
+
+OBSERVED_MARKS = [
+    {
+        "id": "repo:hummbl-space",
+        "kind": "repo",
+        "name": "hummbl-space",
+        "scores": {
+            "perspective": 70,
+            "inversion": 82,
+            "composition": 68,
+            "decomposition": 88,
+            "recursion": 60,
+            "systems": 76
+        },
+        "computed": {
+            "x": -20,  # 68 - 88
+            "y": -12,  # 70 - 82
+            "topology_index": 74.0
+        },
+        "provenance": {
+            "status": "observed",
+            "rater": "grok-build",
+            "asOf": "2026-09-05",
+            "rubric": "docs/RUBRIC.md"
+        }
+    },
+    {
+        "id": "repo:hummbl-topography",
+        "kind": "repo",
+        "name": "hummbl-topography",
+        "scores": {
+            "perspective": 78,
+            "inversion": 72,
+            "composition": 64,
+            "decomposition": 70,
+            "recursion": 55,
+            "systems": 70
+        },
+        "computed": {
+            "x": -6,   # 64 - 70
+            "y": 6,    # 78 - 72
+            "topology_index": 68.2
+        },
+        "provenance": {
+            "status": "observed",
+            "rater": "grok-build",
+            "asOf": "2026-09-05",
+            "rubric": "docs/RUBRIC.md"
+        }
+    },
+    {
+        "id": "repo:hummbl-topology",
+        "kind": "repo",
+        "name": "hummbl-topology",
+        "scores": {
+            "perspective": 66,
+            "inversion": 70,
+            "composition": 60,
+            "decomposition": 64,
+            "recursion": 80,
+            "systems": 85
+        },
+        "computed": {
+            "x": -4,   # 60 - 64
+            "y": -4,   # 66 - 70
+            "topology_index": 70.8
+        },
+        "provenance": {
+            "status": "observed",
+            "rater": "grok-build",
+            "asOf": "2026-09-05",
+            "rubric": "docs/RUBRIC.md"
+        }
+    },
+    {
+        "id": "team:hummbl-llc",
+        "kind": "organization",
+        "name": "HUMMBL, LLC",
+        "scores": {
+            "perspective": 85,
+            "inversion": 80,
+            "composition": 75,
+            "decomposition": 78,
+            "recursion": 72,
+            "systems": 90
+        },
+        "computed": {
+            "x": -3,
+            "y": 5,
+            "topology_index": 80.0
+        },
+        "provenance": {
+            "status": "observed",
+            "rater": "grok-build",
+            "asOf": "2026-09-05",
+            "rubric": "docs/RUBRIC.md"
+        }
+    }
+]
+
+TERRAIN_MATH = {
+    "interpolation": {
+        "method": "Inverse Distance Weighting (IDW)",
+        "formula": "z(x,y) = sum(w_i * z_i) / sum(w_i), where w_i = 1 / d(p, p_i)^power",
+        "default_power": 2.0,
+        "smoothing_factor": 0.05
+    },
+    "contours": {
+        "method": "Marching Squares",
+        "interval_units": 10.0,
+        "levels": [50, 60, 70, 80, 90]
+    },
+    "hillshade": {
+        "azimuth_deg": 315.0,  # Northwest illumination
+        "altitude_deg": 45.0,
+        "formula": "255.0 * ((cos(zenith) * cos(slope)) + (sin(zenith) * sin(slope) * cos(azimuth - aspect)))"
+    }
+}
+
+SPACE_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://space.hummbl.dev/api/space_schema.json",
+    "title": "HUMMBL Space Schema",
+    "description": "3D coordinate projection, mark scoring contract, and terrain boundary schema for HUMMBL Topology & Topography.",
+    "type": "object",
+    "required": ["space_point", "mark_contract", "bounds"],
+    "properties": {
+        "space_point": {
+            "type": "object",
+            "required": ["x", "y", "z"],
+            "properties": {
+                "x": {"type": "number", "description": "Composition - Decomposition"},
+                "y": {"type": "number", "description": "Perspective - Inversion"},
+                "z": {"type": "number", "description": "Topology Index"}
+            }
+        },
+        "mark_contract": {
+            "type": "object",
+            "required": ["id", "kind", "scores", "provenance"],
+            "properties": {
+                "id": {"type": "string"},
+                "kind": {"type": "string", "enum": ["repo", "organization", "agent", "corpus"]},
+                "scores": {
+                    "type": "object",
+                    "required": ["perspective", "inversion", "composition", "decomposition", "recursion", "systems"]
+                },
+                "provenance": {
+                    "type": "object",
+                    "required": ["status", "rater", "asOf", "rubric"]
+                }
+            }
+        },
+        "bounds": {
+            "type": "object",
+            "required": ["xMin", "xMax", "yMin", "yMax", "zMin", "zMax"]
+        }
+    }
+}
+
+
+def build_site():
+    print("Building HUMMBL Space 3D Manifold & Terrain Kernel static SPA...")
+
+    PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+    API_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1. Write API JSON artifacts
+    with open(API_DIR / "space_axes.json", "w", encoding="utf-8") as f:
+        json.dump(SPACE_AXES, f, indent=2)
+        f.write("\n")
+
+    with open(API_DIR / "observed_marks.json", "w", encoding="utf-8") as f:
+        json.dump(OBSERVED_MARKS, f, indent=2)
+        f.write("\n")
+
+    with open(API_DIR / "terrain_math.json", "w", encoding="utf-8") as f:
+        json.dump(TERRAIN_MATH, f, indent=2)
+        f.write("\n")
+
+    with open(API_DIR / "space_schema.json", "w", encoding="utf-8") as f:
+        json.dump(SPACE_SCHEMA, f, indent=2)
+        f.write("\n")
+
+    print("Wrote API JSON artifacts to public/api/")
+
+    # 2. Build index.html
+    html_content = generate_html()
+    with open(PUBLIC_DIR / "index.html", "w", encoding="utf-8") as f:
+        f.write(html_content)
+        f.write("\n")
+    print(f"Wrote public/index.html ({len(html_content)} bytes)")
+
+    # 3. Write wrangler.toml
+    wrangler_content = """name = "hummbl-space"
+pages_build_output_dir = "public"
+compatibility_date = "2024-09-01"
+"""
+    with open(REPO_ROOT / "wrangler.toml", "w", encoding="utf-8") as f:
+        f.write(wrangler_content)
+    print("Wrote wrangler.toml")
+
+    # 4. Write .github/workflows/deploy-pages.yml
+    workflow_dir = REPO_ROOT / ".github" / "workflows"
+    workflow_dir.mkdir(parents=True, exist_ok=True)
+    workflow_content = """name: Deploy Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+      - feat/agy/cloudflare-pages-publishing
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: hummbl-space
+          directory: public
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+"""
+    with open(workflow_dir / "deploy-pages.yml", "w", encoding="utf-8") as f:
+        f.write(workflow_content)
+    print("Wrote .github/workflows/deploy-pages.yml")
+
+    print("HUMMBL Space build complete.")
+
+
+def generate_html() -> str:
+    axes_json = json.dumps(SPACE_AXES)
+    marks_json = json.dumps(OBSERVED_MARKS)
+    terrain_json = json.dumps(TERRAIN_MATH)
+    schema_json = json.dumps(SPACE_SCHEMA)
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HUMMBL Space | 3D Manifold &amp; Terrain Kernel</title>
+  <meta name="description" content="Shared mathematical kernel for HUMMBL Topology and Topography: 3D coordinate space, IDW field interpolation, and marching squares contours.">
+  <meta name="theme-color" content="#173b2d">
+  <link rel="canonical" href="https://space.hummbl.dev/">
+  <style>
+    :root {{
+      --forest: #173b2d;
+      --paper: #f7f8f4;
+      --ink: #102f24;
+      --green: #26754b;
+      --mint: #e6eee5;
+      --amber: #b7791f;
+      --card-bg: #ffffff;
+      --border: #dcded5;
+      --text-muted: #526359;
+      --blue: #0284c7;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }}
+
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+
+    body {{
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding-bottom: 4rem;
+    }}
+
+    header {{
+      background: var(--forest);
+      color: var(--paper);
+      padding: 2.5rem 1.5rem 2rem;
+      border-bottom: 3px solid var(--green);
+    }}
+
+    .container {{
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }}
+
+    .badge-bar {{
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }}
+
+    .badge {{
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }}
+
+    .badge-forest {{ background: var(--ink); color: #88c999; border: 1px solid #2d5a45; }}
+    .badge-amber {{ background: #fef3c7; color: var(--amber); border: 1px solid #fde68a; }}
+    .badge-green {{ background: #dcfce7; color: var(--green); border: 1px solid #86efac; }}
+    .badge-blue {{ background: #e0f2fe; color: var(--blue); border: 1px solid #bae6fd; }}
+
+    h1 {{ font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em; }}
+    .lead {{ font-size: 1.05rem; opacity: 0.9; max-width: 820px; }}
+
+    .tabs {{
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 2rem;
+      border-bottom: 2px solid var(--border);
+      overflow-x: auto;
+    }}
+
+    .tab-btn {{
+      background: none;
+      border: none;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }}
+
+    .tab-btn:hover {{ color: var(--ink); }}
+    .tab-btn.active {{
+      color: var(--forest);
+      border-bottom-color: var(--green);
+      background: rgba(38, 117, 75, 0.06);
+    }}
+
+    .tab-pane {{ display: none; padding: 2rem 0; }}
+    .tab-pane.active {{ display: block; }}
+
+    .card {{
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }}
+
+    .card-title {{
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--forest);
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }}
+
+    .grid-2 {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }}
+
+    table {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+    }}
+
+    th, td {{
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }}
+
+    th {{
+      background: var(--mint);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }}
+
+    tr:hover td {{ background: #fafbf9; }}
+
+    .form-group {{ margin-bottom: 1rem; }}
+    label {{
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }}
+
+    input[type="range"] {{
+      width: 100%;
+      accent-color: var(--green);
+    }}
+
+    .btn {{
+      display: inline-block;
+      background: var(--forest);
+      color: #fff;
+      padding: 0.65rem 1.25rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s;
+    }}
+
+    .btn:hover {{ background: var(--green); }}
+    .btn-secondary {{ background: #fff; color: var(--ink); border: 1px solid var(--border); }}
+    .btn-secondary:hover {{ background: #f0f2ee; }}
+
+    pre {{
+      background: #111a15;
+      color: #79d49b;
+      padding: 1rem;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      overflow-x: auto;
+      max-height: 420px;
+    }}
+
+    /* Canvas visualizer */
+    #manifold-canvas {{
+      width: 100%;
+      height: 340px;
+      background: #111a15;
+      border-radius: 6px;
+      display: block;
+    }}
+
+    .footer {{
+      margin-top: 4rem;
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="badge-bar">
+        <span class="badge badge-forest">space.hummbl.dev</span>
+        <span class="badge badge-green">Topology &amp; Topography Kernel</span>
+        <span class="badge badge-blue">IDW Elevation Field</span>
+        <span class="badge badge-amber">Marching Squares</span>
+      </div>
+      <h1>HUMMBL Space 3D Manifold &amp; Terrain Kernel</h1>
+      <p class="lead">
+        The mathematical coordinate kernel for HUMMBL systemic evaluation: project 6 Base120 family marks onto East/North/Up 3D coordinate space, compute Topology Indices, and render interpolated elevation contours.
+      </p>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('manifold')">3D Manifold &amp; Field Viewer</button>
+      <button class="tab-btn" onclick="switchTab('axes')">Coordinate Axes &amp; Math</button>
+      <button class="tab-btn" onclick="switchTab('calculator')">Mark Projector &amp; Calculator</button>
+      <button class="tab-btn" onclick="switchTab('catalog')">Observed Marks Catalog</button>
+      <button class="tab-btn" onclick="switchTab('schemas')">CDN Endpoints &amp; Schemas</button>
+    </nav>
+
+    <!-- TAB 1: 3D MANIFOLD & FIELD -->
+    <div id="pane-manifold" class="tab-pane active">
+      <div class="card">
+        <div class="card-title">
+          <span>HUMMBL Space Projection Map (X = East, Y = North, Color = Topology Index)</span>
+          <span class="badge badge-green">Pure Client-side Canvas</span>
+        </div>
+        <canvas id="manifold-canvas" width="800" height="340"></canvas>
+        <div style="display:flex; justify-content:space-between; margin-top:0.75rem; font-size:0.8rem; font-family:var(--font-mono); color:var(--text-muted);">
+          <span>← Decomposition (-100)</span>
+          <span>(0,0 Origin)</span>
+          <span>Composition (+100) →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: COORDINATE AXES -->
+    <div id="pane-axes" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>HUMMBL Space Axes Specification</span>
+          <span class="badge badge-forest">East / North / Up</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Coordinate Axis</th>
+                <th>Mathematical Formula</th>
+                <th>Nominal Range</th>
+                <th>Systemic Interpretation</th>
+              </tr>
+            </thead>
+            <tbody id="axes-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Terrain Algorithms (Topography Kernel)</span>
+          <span class="badge badge-blue">Interpolation &amp; Lighting</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Formula &amp; Parameters</th>
+                <th>Application</th>
+              </tr>
+            </thead>
+            <tbody id="terrain-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: CALCULATOR -->
+    <div id="pane-calculator" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Interactive Mark Projector</div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+            Adjust the 6 Base120 family marks to project onto HUMMBL 3D coordinate space:
+          </p>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between;">
+              <label>Perspective (0-100):</label>
+              <span id="lbl-perspective" style="font-family:var(--font-mono); font-weight:bold;">75</span>
+            </div>
+            <input type="range" id="rng-perspective" min="0" max="100" value="75" oninput="updateCalculator()">
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between;">
+              <label>Inversion (0-100):</label>
+              <span id="lbl-inversion" style="font-family:var(--font-mono); font-weight:bold;">80</span>
+            </div>
+            <input type="range" id="rng-inversion" min="0" max="100" value="80" oninput="updateCalculator()">
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between;">
+              <label>Composition (0-100):</label>
+              <span id="lbl-composition" style="font-family:var(--font-mono); font-weight:bold;">70</span>
+            </div>
+            <input type="range" id="rng-composition" min="0" max="100" value="70" oninput="updateCalculator()">
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between;">
+              <label>Decomposition (0-100):</label>
+              <span id="lbl-decomposition" style="font-family:var(--font-mono); font-weight:bold;">85</span>
+            </div>
+            <input type="range" id="rng-decomposition" min="0" max="100" value="85" oninput="updateCalculator()">
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between;">
+              <label>Recursion (0-100):</label>
+              <span id="lbl-recursion" style="font-family:var(--font-mono); font-weight:bold;">65</span>
+            </div>
+            <input type="range" id="rng-recursion" min="0" max="100" value="65" oninput="updateCalculator()">
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between;">
+              <label>Systems (0-100):</label>
+              <span id="lbl-systems" style="font-family:var(--font-mono); font-weight:bold;">78</span>
+            </div>
+            <input type="range" id="rng-systems" min="0" max="100" value="78" oninput="updateCalculator()">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Projected SpacePoint</span>
+            <button class="btn btn-secondary" style="padding:0.3rem 0.7rem; font-size:0.8rem;" onclick="copySpacePoint()">Copy JSON</button>
+          </div>
+          <pre id="spacepoint-output">// Projected coordinates will render here</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CATALOG -->
+    <div id="pane-catalog" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Observed Marks Roster</span>
+          <span class="badge badge-amber">Empirically Scored</span>
+        </div>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">
+          Ground-truth observed marks scored against `docs/RUBRIC.md` across core HUMMBL repositories:
+        </p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Entity ID</th>
+                <th>Kind</th>
+                <th>Scores (P/I/C/D/R/S)</th>
+                <th>X (East)</th>
+                <th>Y (North)</th>
+                <th>Z (Topology Index)</th>
+                <th>Rater &amp; Date</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SCHEMAS & CDN -->
+    <div id="pane-schemas" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>CDN Endpoints &amp; Mathematical Schemas</span>
+          <span class="badge badge-forest">Edge JSON CDN</span>
+        </div>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">
+          Published edge JSON specifications for HUMMBL-space coordinate mathematics:
+        </p>
+        <ul style="margin-left:1.5rem; line-height:2; font-size:0.95rem;">
+          <li><a href="/api/space_axes.json" style="color:var(--green)">/api/space_axes.json</a> — 3D axes formulas and definitions</li>
+          <li><a href="/api/observed_marks.json" style="color:var(--green)">/api/observed_marks.json</a> — Ground-truth observed marks and computed coordinates</li>
+          <li><a href="/api/terrain_math.json" style="color:var(--green)">/api/terrain_math.json</a> — IDW interpolation and marching squares parameters</li>
+          <li><a href="/api/space_schema.json" style="color:var(--green)">/api/space_schema.json</a> — SpacePoint &amp; Mark JSON Schema</li>
+        </ul>
+        <div style="margin-top:1.5rem;">
+          <h4 style="margin-bottom:0.5rem; font-size:0.9rem; font-weight:700;">Space Schema Specification:</h4>
+          <pre id="space-schema-preview"></pre>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p><strong>HUMMBL Space 3D Manifold &amp; Terrain Kernel</strong> · Governed Agent Operations</p>
+      <p style="margin-top:0.4rem; font-family:var(--font-mono); font-size:0.75rem;">Apache 2.0 / CC-BY-4.0 · Deployed via Cloudflare Pages on space.hummbl.dev</p>
+    </footer>
+  </div>
+
+  <script>
+    const AXES_DATA = {axes_json};
+    const MARKS_DATA = {marks_json};
+    const TERRAIN_DATA = {terrain_json};
+    const SCHEMA_DATA = {schema_json};
+
+    function switchTab(tabId) {{
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+
+      event.target.classList.add('active');
+      const targetPane = document.getElementById('pane-' + tabId);
+      if (targetPane) targetPane.classList.add('active');
+    }}
+
+    function renderAxes() {{
+      const tbody = document.getElementById('axes-table-body');
+      tbody.innerHTML = '';
+      AXES_DATA.axes.forEach(a => {{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${{a.axis}}</strong></td>
+          <td><code style="font-family:var(--font-mono); background:var(--mint); padding:0.2rem 0.4rem; border-radius:3px;">${{a.formula}}</code></td>
+          <td style="font-family:var(--font-mono); font-size:0.85rem;">${{a.range}}</td>
+          <td style="font-size:0.85rem; color:var(--text-muted);">${{a.interpretation}}</td>
+        `;
+        tbody.appendChild(tr);
+      }});
+
+      const terrainBody = document.getElementById('terrain-table-body');
+      terrainBody.innerHTML = `
+        <tr>
+          <td><strong>${{TERRAIN_DATA.interpolation.method}}</strong></td>
+          <td><code style="font-family:var(--font-mono);">${{TERRAIN_DATA.interpolation.formula}}</code> (p=${{TERRAIN_DATA.interpolation.default_power}})</td>
+          <td style="font-size:0.85rem;">Continuous elevation surface generation from discrete mark points.</td>
+        </tr>
+        <tr>
+          <td><strong>${{TERRAIN_DATA.contours.method}}</strong></td>
+          <td>Interval: ${{TERRAIN_DATA.contours.interval_units}} units, Levels: ${{TERRAIN_DATA.contours.levels.join(', ')}}</td>
+          <td style="font-size:0.85rem;">Isoline topological boundary extraction across the manifold.</td>
+        </tr>
+        <tr>
+          <td><strong>Hillshade Illumination</strong></td>
+          <td>Azimuth: ${{TERRAIN_DATA.hillshade.azimuth_deg}}°, Altitude: ${{TERRAIN_DATA.hillshade.altitude_deg}}°</td>
+          <td style="font-size:0.85rem;">3D directional solar shading for depth perception.</td>
+        </tr>
+      `;
+    }}
+
+    function renderCatalog() {{
+      const tbody = document.getElementById('catalog-table-body');
+      tbody.innerHTML = '';
+      MARKS_DATA.forEach(m => {{
+        const s = m.scores;
+        const scoreStr = `${{s.perspective}}/${{s.inversion}}/${{s.composition}}/${{s.decomposition}}/${{s.recursion}}/${{s.systems}}`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong><code style="font-family:var(--font-mono);">${{m.id}}</code></strong></td>
+          <td><span class="badge badge-forest">${{m.kind}}</span></td>
+          <td style="font-family:var(--font-mono); font-size:0.8rem;">${{scoreStr}}</td>
+          <td style="font-family:var(--font-mono); font-weight:bold; color:var(--blue);">${{m.computed.x}}</td>
+          <td style="font-family:var(--font-mono); font-weight:bold; color:var(--green);">${{m.computed.y}}</td>
+          <td style="font-family:var(--font-mono); font-weight:bold; color:var(--amber);">${{m.computed.topology_index}}</td>
+          <td style="font-size:0.8rem; color:var(--text-muted);">${{m.provenance.rater}} (${{m.provenance.asOf}})</td>
+        `;
+        tbody.appendChild(tr);
+      }});
+    }}
+
+    function updateCalculator() {{
+      const p = parseInt(document.getElementById('rng-perspective').value, 10);
+      const i = parseInt(document.getElementById('rng-inversion').value, 10);
+      const c = parseInt(document.getElementById('rng-composition').value, 10);
+      const d = parseInt(document.getElementById('rng-decomposition').value, 10);
+      const r = parseInt(document.getElementById('rng-recursion').value, 10);
+      const s = parseInt(document.getElementById('rng-systems').value, 10);
+
+      document.getElementById('lbl-perspective').textContent = p;
+      document.getElementById('lbl-inversion').textContent = i;
+      document.getElementById('lbl-composition').textContent = c;
+      document.getElementById('lbl-decomposition').textContent = d;
+      document.getElementById('lbl-recursion').textContent = r;
+      document.getElementById('lbl-systems').textContent = s;
+
+      const x = c - d;
+      const y = p - i;
+      const mean = (p + i + c + d + r + s) / 6.0;
+      const spread = Math.max(p,i,c,d,r,s) - Math.min(p,i,c,d,r,s);
+      const balance = 100 - spread;
+      const topology = Math.round(((mean * 0.5) + (spread * 0.2) + (balance * 0.3)) * 10) / 10;
+
+      const sp = {{
+        scores: {{ perspective: p, inversion: i, composition: c, decomposition: d, recursion: r, systems: s }},
+        space_point: {{
+          x_east: x,
+          y_north: y,
+          z_topology_index: topology
+        }},
+        normalized_coordinates: {{
+          u: Math.round(((x + 100) / 200) * 1000) / 1000,
+          v: Math.round(((y + 100) / 200) * 1000) / 1000
+        }},
+        provenance: {{
+          status: "synthetic",
+          asOf: new Date().toISOString()
+        }}
+      }};
+
+      document.getElementById('spacepoint-output').textContent = JSON.stringify(sp, null, 2);
+      drawCanvas(x, y, topology);
+    }}
+
+    function drawCanvas(activeX, activeY, activeZ) {{
+      const canvas = document.getElementById('manifold-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw coordinate grid
+      ctx.strokeStyle = '#1d3326';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= w; gx += 80) {{
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }}
+      for (let gy = 0; gy <= h; gy += 40) {{
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }}
+
+      // Center crosshairs (0, 0)
+      ctx.strokeStyle = '#325d45';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0);
+      ctx.lineTo(w / 2, h);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      // Plot observed marks
+      MARKS_DATA.forEach(m => {{
+        const cx = (w / 2) + (m.computed.x * 3.5);
+        const cy = (h / 2) - (m.computed.y * 1.5);
+
+        ctx.fillStyle = '#68d391';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = '10px monospace';
+        ctx.fillText(m.name, cx + 9, cy + 3);
+      }});
+
+      // Plot active point from calculator
+      if (activeX !== undefined) {{
+        const acx = (w / 2) + (activeX * 3.5);
+        const acy = (h / 2) - (activeY * 1.5);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(acx, acy, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(`Active Mark (TI: ${{activeZ}})`, acx + 12, acy + 4);
+      }}
+    }}
+
+    function copySpacePoint() {{
+      const text = document.getElementById('spacepoint-output').textContent;
+      navigator.clipboard.writeText(text).then(() => {{
+        alert('SpacePoint JSON copied to clipboard!');
+      }}).catch(() => {{
+        alert('Failed to copy to clipboard.');
+      }});
+    }}
+
+    window.addEventListener('DOMContentLoaded', () => {{
+      renderAxes();
+      renderCatalog();
+      updateCalculator();
+      document.getElementById('space-schema-preview').textContent = JSON.stringify(SCHEMA_DATA, null, 2);
+    }});
+  </script>
+</body>
+</html>
+"""
+
+if __name__ == "__main__":
+    build_site()

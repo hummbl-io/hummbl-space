@@ -1,0 +1,30 @@
+{
+  "axes": [
+    {
+      "axis": "X (East / Longitude)",
+      "formula": "Composition - Decomposition",
+      "range": "[-100, 100]",
+      "interpretation": "Negative = High decomposition/analytical reduction; Positive = High synthesis/compositional integration."
+    },
+    {
+      "axis": "Y (North / Latitude)",
+      "formula": "Perspective - Inversion",
+      "range": "[-100, 100]",
+      "interpretation": "Negative = High inversion/adversarial stress testing; Positive = Broad multi-stakeholder perspective."
+    },
+    {
+      "axis": "Z (Up / Elevation)",
+      "formula": "Topology Index = round(0.12*Perspective + 0.12*Inversion + 0.18*Composition + 0.18*Decomposition + 0.18*Recursion + 0.22*Systems)",
+      "range": "[0, 100]",
+      "interpretation": "Systemic dimensional maturity and topological elevation across the Base120 manifold."
+    }
+  ],
+  "families": [
+    "perspective",
+    "inversion",
+    "composition",
+    "decomposition",
+    "recursion",
+    "systems"
+  ]
+}
