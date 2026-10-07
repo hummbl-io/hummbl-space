@@ -14,7 +14,7 @@
     },
     {
       "axis": "Z (Up / Elevation)",
-      "formula": "Topology Index = (Mean(Scores) * 0.5) + (Spread(Scores) * 0.3) + (Balance(Scores) * 0.2)",
+      "formula": "Topology Index = round(0.12*Perspective + 0.12*Inversion + 0.18*Composition + 0.18*Decomposition + 0.18*Recursion + 0.22*Systems)",
       "range": "[0, 100]",
       "interpretation": "Systemic dimensional maturity and topological elevation across the Base120 manifold."
     }
