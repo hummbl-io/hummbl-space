@@ -431,13 +431,26 @@
     const TERRAIN_DATA = {"interpolation": {"method": "Inverse Distance Weighting (IDW)", "formula": "z(x,y) = sum(w_i * z_i) / sum(w_i), where w_i = 1 / d(p, p_i)^power", "default_power": 2.0, "smoothing_factor": 0.05}, "contours": {"method": "Marching Squares", "interval_units": 10.0, "levels": [50, 60, 70, 80, 90]}, "hillshade": {"azimuth_deg": 315.0, "altitude_deg": 45.0, "formula": "255.0 * ((cos(zenith) * cos(slope)) + (sin(zenith) * sin(slope) * cos(azimuth - aspect)))"}};
     const SCHEMA_DATA = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://space.hummbl.dev/api/space_schema.json", "title": "HUMMBL Space Schema", "description": "3D coordinate projection, mark scoring contract, and terrain boundary schema for HUMMBL Topology & Topography.", "type": "object", "required": ["space_point", "mark_contract", "bounds"], "properties": {"space_point": {"type": "object", "required": ["x", "y", "z"], "properties": {"x": {"type": "number", "description": "Composition - Decomposition"}, "y": {"type": "number", "description": "Perspective - Inversion"}, "z": {"type": "number", "description": "Topology Index"}}}, "mark_contract": {"type": "object", "required": ["id", "kind", "scores", "provenance"], "properties": {"id": {"type": "string"}, "kind": {"type": "string", "enum": ["repo", "organization", "agent", "corpus"]}, "scores": {"type": "object", "required": ["perspective", "inversion", "composition", "decomposition", "recursion", "systems"]}, "provenance": {"type": "object", "required": ["status", "rater", "asOf", "rubric"]}}}, "bounds": {"type": "object", "required": ["xMin", "xMax", "yMin", "yMax", "zMin", "zMax"]}}};
 
-    function switchTab(tabId) {
+    function switchTab(tabId, fromHash) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
 
-      event.target.classList.add('active');
+      const btns = document.querySelectorAll('.tab-btn');
+      btns.forEach(btn => {
+        const onclick = btn.getAttribute('onclick') || '';
+        if (onclick.includes("'" + tabId + "'")) btn.classList.add('active');
+      });
       const targetPane = document.getElementById('pane-' + tabId);
       if (targetPane) targetPane.classList.add('active');
+
+      if (!fromHash) {
+        try { history.replaceState(null, '', '#' + tabId); } catch (e) {}
+      }
+    }
+
+    function activateHashTab() {
+      const h = (location.hash || '').replace('#', '');
+      if (h && document.getElementById('pane-' + h)) switchTab(h, true);
     }
 
     function renderAxes() {
@@ -616,6 +629,7 @@
       renderCatalog();
       updateCalculator();
       document.getElementById('space-schema-preview').textContent = JSON.stringify(SCHEMA_DATA, null, 2);
+      activateHashTab();
     });
   </script>
 </body>
