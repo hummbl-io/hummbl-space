@@ -12,7 +12,7 @@ This document lists the modules and primitives provided by hummbl-space.
 | `topologyIndex` | Computed Topology Index from the six family scores |
 | HUMMBL-space axes | east = Composition−Decomposition, north = Perspective−Inversion, up = Topology Index |
 | Terrain math | IDW field interpolation, contour generation, hillshade computation |
-| `OBSERVED_MARKS` | Observed catalog (team HUMMBL, LLC + atlas repos) — same rater, not inter-rater |
+| `OBSERVED_MARKS` | Observed catalog (team HUMMBL + atlas repos) — same rater, not inter-rater |
 
 ## Key Types
 

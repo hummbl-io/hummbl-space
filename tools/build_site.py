@@ -125,7 +125,7 @@ OBSERVED_MARKS = [
     {
         "id": "team:hummbl-llc",
         "kind": "organization",
-        "name": "HUMMBL, LLC",
+        "name": "HUMMBL",
         "scores": {
             "perspective": 85,
             "inversion": 80,

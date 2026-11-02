@@ -14,4 +14,4 @@ npm test
 npm run typecheck
 ```
 
-Observed catalog: `OBSERVED_MARKS` (team HUMMBL, LLC + the three atlas repos). Same rater — not inter-rater. See `docs/observed/`.
+Observed catalog: `OBSERVED_MARKS` (team HUMMBL + the three atlas repos). Same rater — not inter-rater. See `docs/observed/`.
