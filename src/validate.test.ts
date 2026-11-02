@@ -73,7 +73,7 @@ test("topology is filled when omitted and rejected when wrong", () => {
   );
 });
 
-test("HUMMBL LLC fixture is a valid observed team mark", () => {
+test("HUMMBL fixture is a valid observed team mark", () => {
   assert.equal(HUMMBL_LLC_MARK.kind, "team");
   assert.equal(HUMMBL_LLC_MARK.provenance.status, "observed");
   assert.equal(HUMMBL_LLC_MARK.scores.topology, topologyIndex(family));

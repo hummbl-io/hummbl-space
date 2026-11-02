@@ -1,4 +1,4 @@
-# Observed mark: HUMMBL, LLC
+# Observed mark: HUMMBL
 
 - **id**: `team:hummbl-llc`
 - **kind**: team

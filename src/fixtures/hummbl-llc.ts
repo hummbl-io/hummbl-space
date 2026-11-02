@@ -8,7 +8,7 @@ import type { Mark } from "../types.ts";
 export const HUMMBL_LLC_MARK: Mark = parseMark({
   id: "team:hummbl-llc",
   kind: "team",
-  name: "HUMMBL, LLC",
+  name: "HUMMBL",
   scores: {
     perspective: 74,
     inversion: 78,
