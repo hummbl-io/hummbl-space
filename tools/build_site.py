@@ -25,6 +25,43 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_DIR = REPO_ROOT / "public"
 API_DIR = PUBLIC_DIR / "api"
 
+# Canonical Base120 family weights from src/metrics.ts (FAMILY_WEIGHT)
+FAMILY_WEIGHT = {
+    "perspective": 0.12,
+    "inversion": 0.12,
+    "composition": 0.18,
+    "decomposition": 0.18,
+    "recursion": 0.18,
+    "systems": 0.22,
+}
+
+
+def compute_topology_index(scores: dict[str, int]) -> int:
+    """Compute canonical Topology Index matching src/metrics.ts:topologyIndex()."""
+    return int(round(sum(scores[k] * w for k, w in FAMILY_WEIGHT.items())))
+
+
+def _make_mark(
+    mark_id: str,
+    kind: str,
+    name: str,
+    scores: dict[str, int],
+    provenance: dict[str, str],
+) -> dict:
+    return {
+        "id": mark_id,
+        "kind": kind,
+        "name": name,
+        "scores": scores,
+        "computed": {
+            "x": scores["composition"] - scores["decomposition"],
+            "y": scores["perspective"] - scores["inversion"],
+            "topology_index": compute_topology_index(scores),
+        },
+        "provenance": provenance,
+    }
+
+
 SPACE_AXES = {
     "axes": [
         {
@@ -41,9 +78,9 @@ SPACE_AXES = {
         },
         {
             "axis": "Z (Up / Elevation)",
-            "formula": "Topology Index = (Mean(Scores) * 0.5) + (Spread(Scores) * 0.3) + (Balance(Scores) * 0.2)",
+            "formula": "Topology Index = round(0.12*P + 0.12*IN + 0.18*CO + 0.18*DE + 0.18*RE + 0.22*SY)",
             "range": "[0, 100]",
-            "interpretation": "Systemic dimensional maturity and topological elevation across the Base120 manifold.",
+            "interpretation": "Canonical weighted composite (src/metrics.ts:topologyIndex) measuring systemic dimensional maturity across the Base120 manifold.",
         },
     ],
     "families": [
@@ -54,14 +91,15 @@ SPACE_AXES = {
         "recursion",
         "systems",
     ],
+    "weights": FAMILY_WEIGHT,
 }
 
 OBSERVED_MARKS = [
-    {
-        "id": "repo:hummbl-space",
-        "kind": "repo",
-        "name": "hummbl-space",
-        "scores": {
+    _make_mark(
+        "repo:hummbl-space",
+        "repo",
+        "hummbl-space",
+        {
             "perspective": 70,
             "inversion": 82,
             "composition": 68,
@@ -69,23 +107,18 @@ OBSERVED_MARKS = [
             "recursion": 60,
             "systems": 76,
         },
-        "computed": {
-            "x": -20,  # 68 - 88
-            "y": -12,  # 70 - 82
-            "topology_index": 74.0,
-        },
-        "provenance": {
+        {
             "status": "observed",
             "rater": "grok-build",
             "asOf": "2026-09-05",
             "rubric": "docs/RUBRIC.md",
         },
-    },
-    {
-        "id": "repo:hummbl-topography",
-        "kind": "repo",
-        "name": "hummbl-topography",
-        "scores": {
+    ),
+    _make_mark(
+        "repo:hummbl-topography",
+        "repo",
+        "hummbl-topography",
+        {
             "perspective": 78,
             "inversion": 72,
             "composition": 64,
@@ -93,23 +126,18 @@ OBSERVED_MARKS = [
             "recursion": 55,
             "systems": 70,
         },
-        "computed": {
-            "x": -6,  # 64 - 70
-            "y": 6,  # 78 - 72
-            "topology_index": 68.2,
-        },
-        "provenance": {
+        {
             "status": "observed",
             "rater": "grok-build",
             "asOf": "2026-09-05",
             "rubric": "docs/RUBRIC.md",
         },
-    },
-    {
-        "id": "repo:hummbl-topology",
-        "kind": "repo",
-        "name": "hummbl-topology",
-        "scores": {
+    ),
+    _make_mark(
+        "repo:hummbl-topology",
+        "repo",
+        "hummbl-topology",
+        {
             "perspective": 66,
             "inversion": 70,
             "composition": 60,
@@ -117,23 +145,18 @@ OBSERVED_MARKS = [
             "recursion": 80,
             "systems": 85,
         },
-        "computed": {
-            "x": -4,  # 60 - 64
-            "y": -4,  # 66 - 70
-            "topology_index": 70.8,
-        },
-        "provenance": {
+        {
             "status": "observed",
             "rater": "grok-build",
             "asOf": "2026-09-05",
             "rubric": "docs/RUBRIC.md",
         },
-    },
-    {
-        "id": "team:hummbl-llc",
-        "kind": "organization",
-        "name": "HUMMBL",
-        "scores": {
+    ),
+    _make_mark(
+        "team:hummbl-llc",
+        "organization",
+        "HUMMBL",
+        {
             "perspective": 85,
             "inversion": 80,
             "composition": 75,
@@ -141,18 +164,13 @@ OBSERVED_MARKS = [
             "recursion": 72,
             "systems": 90,
         },
-        "computed": {
-            "x": -3,
-            "y": 5,
-            "topology_index": 80.0,
-        },
-        "provenance": {
+        {
             "status": "observed",
             "rater": "grok-build",
             "asOf": "2026-09-05",
             "rubric": "docs/RUBRIC.md",
         },
-    },
+    ),
 ]
 
 TERRAIN_MATH = {
@@ -249,11 +267,6 @@ HEADERS_CONTENT = """/*
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
   Cross-Origin-Resource-Policy: cross-origin
   Access-Control-Allow-Origin: *
-
-/404.html
-  ! Cache-Control
-  Cache-Control: public, max-age=60, must-revalidate, no-transform
-  X-Robots-Tag: noindex, follow
 """
 
 STYLES_CSS = """:root {
@@ -645,7 +658,7 @@ APP_JS = """(function () {
     return node;
   }
 
-  function switchTab(tabId) {
+  function switchTab(tabId, fromHash) {
     var btns = Array.from(document.querySelectorAll('.tab-btn'));
     var panes = Array.from(document.querySelectorAll('.tab-pane'));
 
@@ -660,7 +673,23 @@ APP_JS = """(function () {
       var isTarget = pane.id === 'pane-' + tabId;
       pane.classList.toggle('active', isTarget);
       pane.hidden = !isTarget;
+      pane.setAttribute('tabindex', isTarget ? '0' : '-1');
     });
+
+    if (!fromHash) {
+      try {
+        history.replaceState(null, '', '#' + tabId);
+      } catch (_err) {
+        // Ignore history restrictions in sandboxed viewers.
+      }
+    }
+  }
+
+  function activateHashTab() {
+    var h = (window.location.hash || '').replace(/^#/, '');
+    if (h && document.getElementById('pane-' + h)) {
+      switchTab(h, true);
+    }
   }
 
   function renderAxes() {
@@ -878,10 +907,7 @@ APP_JS = """(function () {
 
     var x = c - d;
     var y = p - i;
-    var mean = (p + i + c + d + r + s) / 6.0;
-    var spread = Math.max(p, i, c, d, r, s) - Math.min(p, i, c, d, r, s);
-    var balance = 100 - spread;
-    var topology = Math.round((mean * 0.5 + spread * 0.2 + balance * 0.3) * 10) / 10;
+    var topology = Math.round(p * 0.12 + i * 0.12 + c * 0.18 + d * 0.18 + r * 0.18 + s * 0.22);
 
     var sp = {
       scores: {
@@ -891,11 +917,12 @@ APP_JS = """(function () {
         decomposition: d,
         recursion: r,
         systems: s,
+        topology: topology,
       },
       space_point: {
-        x_east: x,
-        y_north: y,
-        z_topology_index: topology,
+        x: x,
+        y: y,
+        z: topology,
       },
       normalized_coordinates: {
         u: Math.round(((x + 100) / 200) * 1000) / 1000,
@@ -935,7 +962,7 @@ APP_JS = """(function () {
     tabBtns.forEach(function (btn, idx) {
       btn.addEventListener('click', function () {
         var tabId = btn.getAttribute('data-tab');
-        if (tabId) switchTab(tabId);
+        if (tabId) switchTab(tabId, false);
       });
       btn.addEventListener('keydown', function (ev) {
         var nextIdx = idx;
@@ -948,9 +975,11 @@ APP_JS = """(function () {
         var nextBtn = tabBtns[nextIdx];
         nextBtn.focus();
         var nextTab = nextBtn.getAttribute('data-tab');
-        if (nextTab) switchTab(nextTab);
+        if (nextTab) switchTab(nextTab, false);
       });
     });
+
+    window.addEventListener('hashchange', activateHashTab);
 
     ['perspective', 'inversion', 'composition', 'decomposition', 'recursion', 'systems'].forEach(
       function (k) {
@@ -970,6 +999,7 @@ APP_JS = """(function () {
     var schemaEl = document.getElementById('space-schema-preview');
     if (schemaEl) schemaEl.textContent = JSON.stringify(SCHEMA_DATA, null, 2);
     bindEvents();
+    activateHashTab();
   });
 })();
 """
@@ -1032,7 +1062,7 @@ def generate_html(css_hash: str, js_hash: str) -> str:
     </nav>
 
     <!-- TAB 1: 3D MANIFOLD & FIELD -->
-    <section id="pane-manifold" class="tab-pane active" role="tabpanel" aria-labelledby="tab-manifold">
+    <section id="pane-manifold" class="tab-pane active" role="tabpanel" aria-labelledby="tab-manifold" tabindex="0">
       <div class="card">
         <div class="card-title">
           <span>HUMMBL Space Projection Map (X = East, Y = North, Color = Topology Index)</span>
@@ -1048,7 +1078,7 @@ def generate_html(css_hash: str, js_hash: str) -> str:
     </section>
 
     <!-- TAB 2: COORDINATE AXES -->
-    <section id="pane-axes" class="tab-pane" role="tabpanel" aria-labelledby="tab-axes" hidden>
+    <section id="pane-axes" class="tab-pane" role="tabpanel" aria-labelledby="tab-axes" tabindex="-1" hidden>
       <div class="card">
         <div class="card-title">
           <span>HUMMBL Space Axes Specification</span>
@@ -1090,7 +1120,7 @@ def generate_html(css_hash: str, js_hash: str) -> str:
     </section>
 
     <!-- TAB 3: CALCULATOR -->
-    <section id="pane-calculator" class="tab-pane" role="tabpanel" aria-labelledby="tab-calculator" hidden>
+    <section id="pane-calculator" class="tab-pane" role="tabpanel" aria-labelledby="tab-calculator" tabindex="-1" hidden>
       <div class="grid-2">
         <div class="card">
           <div class="card-title">Interactive Mark Projector</div>
@@ -1161,7 +1191,7 @@ def generate_html(css_hash: str, js_hash: str) -> str:
     </section>
 
     <!-- TAB 4: CATALOG -->
-    <section id="pane-catalog" class="tab-pane" role="tabpanel" aria-labelledby="tab-catalog" hidden>
+    <section id="pane-catalog" class="tab-pane" role="tabpanel" aria-labelledby="tab-catalog" tabindex="-1" hidden>
       <div class="card">
         <div class="card-title">
           <span>Observed Marks Roster</span>
@@ -1190,7 +1220,7 @@ def generate_html(css_hash: str, js_hash: str) -> str:
     </section>
 
     <!-- TAB 5: SCHEMAS & CDN -->
-    <section id="pane-schemas" class="tab-pane" role="tabpanel" aria-labelledby="tab-schemas" hidden>
+    <section id="pane-schemas" class="tab-pane" role="tabpanel" aria-labelledby="tab-schemas" tabindex="-1" hidden>
       <div class="card">
         <div class="card-title">
           <span>CDN Endpoints &amp; Mathematical Schemas</span>
@@ -1242,9 +1272,11 @@ def generate_not_found_html(css_hash: str) -> str:
     <p>That coordinate does not exist in HUMMBL Space. Try one of these instead:</p>
     <nav class="not-found-links" aria-label="Fallback navigation">
       <a href="/">Space Home</a>
-      <a href="/api/space_axes.json">Axes JSON</a>
+      <a href="/#axes">Axes</a>
+      <a href="/#calculator">Calculator</a>
+      <a href="/#catalog">Catalog</a>
+      <a href="/#schemas">Schemas</a>
       <a href="/api/observed_marks.json">Marks JSON</a>
-      <a href="/api/space_schema.json">Schema JSON</a>
     </nav>
   </main>
 </body>

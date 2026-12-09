@@ -24,7 +24,7 @@
     return node;
   }
 
-  function switchTab(tabId) {
+  function switchTab(tabId, fromHash) {
     var btns = Array.from(document.querySelectorAll('.tab-btn'));
     var panes = Array.from(document.querySelectorAll('.tab-pane'));
 
@@ -39,7 +39,23 @@
       var isTarget = pane.id === 'pane-' + tabId;
       pane.classList.toggle('active', isTarget);
       pane.hidden = !isTarget;
+      pane.setAttribute('tabindex', isTarget ? '0' : '-1');
     });
+
+    if (!fromHash) {
+      try {
+        history.replaceState(null, '', '#' + tabId);
+      } catch (_err) {
+        // Ignore history restrictions in sandboxed viewers.
+      }
+    }
+  }
+
+  function activateHashTab() {
+    var h = (window.location.hash || '').replace(/^#/, '');
+    if (h && document.getElementById('pane-' + h)) {
+      switchTab(h, true);
+    }
   }
 
   function renderAxes() {
@@ -257,10 +273,7 @@
 
     var x = c - d;
     var y = p - i;
-    var mean = (p + i + c + d + r + s) / 6.0;
-    var spread = Math.max(p, i, c, d, r, s) - Math.min(p, i, c, d, r, s);
-    var balance = 100 - spread;
-    var topology = Math.round((mean * 0.5 + spread * 0.2 + balance * 0.3) * 10) / 10;
+    var topology = Math.round(p * 0.12 + i * 0.12 + c * 0.18 + d * 0.18 + r * 0.18 + s * 0.22);
 
     var sp = {
       scores: {
@@ -270,11 +283,12 @@
         decomposition: d,
         recursion: r,
         systems: s,
+        topology: topology,
       },
       space_point: {
-        x_east: x,
-        y_north: y,
-        z_topology_index: topology,
+        x: x,
+        y: y,
+        z: topology,
       },
       normalized_coordinates: {
         u: Math.round(((x + 100) / 200) * 1000) / 1000,
@@ -314,7 +328,7 @@
     tabBtns.forEach(function (btn, idx) {
       btn.addEventListener('click', function () {
         var tabId = btn.getAttribute('data-tab');
-        if (tabId) switchTab(tabId);
+        if (tabId) switchTab(tabId, false);
       });
       btn.addEventListener('keydown', function (ev) {
         var nextIdx = idx;
@@ -327,9 +341,11 @@
         var nextBtn = tabBtns[nextIdx];
         nextBtn.focus();
         var nextTab = nextBtn.getAttribute('data-tab');
-        if (nextTab) switchTab(nextTab);
+        if (nextTab) switchTab(nextTab, false);
       });
     });
+
+    window.addEventListener('hashchange', activateHashTab);
 
     ['perspective', 'inversion', 'composition', 'decomposition', 'recursion', 'systems'].forEach(
       function (k) {
@@ -349,5 +365,6 @@
     var schemaEl = document.getElementById('space-schema-preview');
     if (schemaEl) schemaEl.textContent = JSON.stringify(SCHEMA_DATA, null, 2);
     bindEvents();
+    activateHashTab();
   });
 })();

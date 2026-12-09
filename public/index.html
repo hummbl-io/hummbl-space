@@ -36,7 +36,7 @@
     </nav>
 
     <!-- TAB 1: 3D MANIFOLD & FIELD -->
-    <section id="pane-manifold" class="tab-pane active" role="tabpanel" aria-labelledby="tab-manifold">
+    <section id="pane-manifold" class="tab-pane active" role="tabpanel" aria-labelledby="tab-manifold" tabindex="0">
       <div class="card">
         <div class="card-title">
           <span>HUMMBL Space Projection Map (X = East, Y = North, Color = Topology Index)</span>
@@ -52,7 +52,7 @@
     </section>
 
     <!-- TAB 2: COORDINATE AXES -->
-    <section id="pane-axes" class="tab-pane" role="tabpanel" aria-labelledby="tab-axes" hidden>
+    <section id="pane-axes" class="tab-pane" role="tabpanel" aria-labelledby="tab-axes" tabindex="-1" hidden>
       <div class="card">
         <div class="card-title">
           <span>HUMMBL Space Axes Specification</span>
@@ -94,7 +94,7 @@
     </section>
 
     <!-- TAB 3: CALCULATOR -->
-    <section id="pane-calculator" class="tab-pane" role="tabpanel" aria-labelledby="tab-calculator" hidden>
+    <section id="pane-calculator" class="tab-pane" role="tabpanel" aria-labelledby="tab-calculator" tabindex="-1" hidden>
       <div class="grid-2">
         <div class="card">
           <div class="card-title">Interactive Mark Projector</div>
@@ -165,7 +165,7 @@
     </section>
 
     <!-- TAB 4: CATALOG -->
-    <section id="pane-catalog" class="tab-pane" role="tabpanel" aria-labelledby="tab-catalog" hidden>
+    <section id="pane-catalog" class="tab-pane" role="tabpanel" aria-labelledby="tab-catalog" tabindex="-1" hidden>
       <div class="card">
         <div class="card-title">
           <span>Observed Marks Roster</span>
@@ -194,7 +194,7 @@
     </section>
 
     <!-- TAB 5: SCHEMAS & CDN -->
-    <section id="pane-schemas" class="tab-pane" role="tabpanel" aria-labelledby="tab-schemas" hidden>
+    <section id="pane-schemas" class="tab-pane" role="tabpanel" aria-labelledby="tab-schemas" tabindex="-1" hidden>
       <div class="card">
         <div class="card-title">
           <span>CDN Endpoints &amp; Mathematical Schemas</span>
@@ -222,7 +222,7 @@
     </footer>
   </main>
 
-  <script id="space-bootstrap" type="application/json">{"axes": {"axes": [{"axis": "X (East / Longitude)", "formula": "Composition - Decomposition", "range": "[-100, 100]", "interpretation": "Negative = High decomposition/analytical reduction; Positive = High synthesis/compositional integration."}, {"axis": "Y (North / Latitude)", "formula": "Perspective - Inversion", "range": "[-100, 100]", "interpretation": "Negative = High inversion/adversarial stress testing; Positive = Broad multi-stakeholder perspective."}, {"axis": "Z (Up / Elevation)", "formula": "Topology Index = (Mean(Scores) * 0.5) + (Spread(Scores) * 0.3) + (Balance(Scores) * 0.2)", "range": "[0, 100]", "interpretation": "Systemic dimensional maturity and topological elevation across the Base120 manifold."}], "families": ["perspective", "inversion", "composition", "decomposition", "recursion", "systems"]}, "marks": [{"id": "repo:hummbl-space", "kind": "repo", "name": "hummbl-space", "scores": {"perspective": 70, "inversion": 82, "composition": 68, "decomposition": 88, "recursion": 60, "systems": 76}, "computed": {"x": -20, "y": -12, "topology_index": 74.0}, "provenance": {"status": "observed", "rater": "grok-build", "asOf": "2026-09-05", "rubric": "docs/RUBRIC.md"}}, {"id": "repo:hummbl-topography", "kind": "repo", "name": "hummbl-topography", "scores": {"perspective": 78, "inversion": 72, "composition": 64, "decomposition": 70, "recursion": 55, "systems": 70}, "computed": {"x": -6, "y": 6, "topology_index": 68.2}, "provenance": {"status": "observed", "rater": "grok-build", "asOf": "2026-09-05", "rubric": "docs/RUBRIC.md"}}, {"id": "repo:hummbl-topology", "kind": "repo", "name": "hummbl-topology", "scores": {"perspective": 66, "inversion": 70, "composition": 60, "decomposition": 64, "recursion": 80, "systems": 85}, "computed": {"x": -4, "y": -4, "topology_index": 70.8}, "provenance": {"status": "observed", "rater": "grok-build", "asOf": "2026-09-05", "rubric": "docs/RUBRIC.md"}}, {"id": "team:hummbl-llc", "kind": "organization", "name": "HUMMBL", "scores": {"perspective": 85, "inversion": 80, "composition": 75, "decomposition": 78, "recursion": 72, "systems": 90}, "computed": {"x": -3, "y": 5, "topology_index": 80.0}, "provenance": {"status": "observed", "rater": "grok-build", "asOf": "2026-09-05", "rubric": "docs/RUBRIC.md"}}], "terrain": {"interpolation": {"method": "Inverse Distance Weighting (IDW)", "formula": "z(x,y) = sum(w_i * z_i) / sum(w_i), where w_i = 1 / d(p, p_i)^power", "default_power": 2.0, "smoothing_factor": 0.05}, "contours": {"method": "Marching Squares", "interval_units": 10.0, "levels": [50, 60, 70, 80, 90]}, "hillshade": {"azimuth_deg": 315.0, "altitude_deg": 45.0, "formula": "255.0 * ((cos(zenith) * cos(slope)) + (sin(zenith) * sin(slope) * cos(azimuth - aspect)))"}}, "schema": {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://space.hummbl.dev/api/space_schema.json", "title": "HUMMBL Space Schema", "description": "3D coordinate projection, mark scoring contract, and terrain boundary schema for HUMMBL Topology & Topography.", "type": "object", "required": ["space_point", "mark_contract", "bounds"], "properties": {"space_point": {"type": "object", "required": ["x", "y", "z"], "properties": {"x": {"type": "number", "description": "Composition - Decomposition"}, "y": {"type": "number", "description": "Perspective - Inversion"}, "z": {"type": "number", "description": "Topology Index"}}}, "mark_contract": {"type": "object", "required": ["id", "kind", "scores", "provenance"], "properties": {"id": {"type": "string"}, "kind": {"type": "string", "enum": ["repo", "organization", "agent", "corpus"]}, "scores": {"type": "object", "required": ["perspective", "inversion", "composition", "decomposition", "recursion", "systems"]}, "provenance": {"type": "object", "required": ["status", "rater", "asOf", "rubric"]}}}, "bounds": {"type": "object", "required": ["xMin", "xMax", "yMin", "yMax", "zMin", "zMax"]}}}}</script>
-  <script src="/app.js?v=adb2ad236e5e" defer></script>
+  <script id="space-bootstrap" type="application/json">{"axes": {"axes": [{"axis": "X (East / Longitude)", "formula": "Composition - Decomposition", "range": "[-100, 100]", "interpretation": "Negative = High decomposition/analytical reduction; Positive = High synthesis/compositional integration."}, {"axis": "Y (North / Latitude)", "formula": "Perspective - Inversion", "range": "[-100, 100]", "interpretation": "Negative = High inversion/adversarial stress testing; Positive = Broad multi-stakeholder perspective."}, {"axis": "Z (Up / Elevation)", "formula": "Topology Index = round(0.12*P + 0.12*IN + 0.18*CO + 0.18*DE + 0.18*RE + 0.22*SY)", "range": "[0, 100]", "interpretation": "Canonical weighted composite (src/metrics.ts:topologyIndex) measuring systemic dimensional maturity across the Base120 manifold."}], "families": ["perspective", "inversion", "composition", "decomposition", "recursion", "systems"], "weights": {"perspective": 0.12, "inversion": 0.12, "composition": 0.18, "decomposition": 0.18, "recursion": 0.18, "systems": 0.22}}, "marks": [{"id": "repo:hummbl-space", "kind": "repo", "name": "hummbl-space", "scores": {"perspective": 70, "inversion": 82, "composition": 68, "decomposition": 88, "recursion": 60, "systems": 76}, "computed": {"x": -20, "y": -12, "topology_index": 74}, "provenance": {"status": "observed", "rater": "grok-build", "asOf": "2026-09-05", "rubric": "docs/RUBRIC.md"}}, {"id": "repo:hummbl-topography", "kind": "repo", "name": "hummbl-topography", "scores": {"perspective": 78, "inversion": 72, "composition": 64, "decomposition": 70, "recursion": 55, "systems": 70}, "computed": {"x": -6, "y": 6, "topology_index": 67}, "provenance": {"status": "observed", "rater": "grok-build", "asOf": "2026-09-05", "rubric": "docs/RUBRIC.md"}}, {"id": "repo:hummbl-topology", "kind": "repo", "name": "hummbl-topology", "scores": {"perspective": 66, "inversion": 70, "composition": 60, "decomposition": 64, "recursion": 80, "systems": 85}, "computed": {"x": -4, "y": -4, "topology_index": 72}, "provenance": {"status": "observed", "rater": "grok-build", "asOf": "2026-09-05", "rubric": "docs/RUBRIC.md"}}, {"id": "team:hummbl-llc", "kind": "organization", "name": "HUMMBL", "scores": {"perspective": 85, "inversion": 80, "composition": 75, "decomposition": 78, "recursion": 72, "systems": 90}, "computed": {"x": -3, "y": 5, "topology_index": 80}, "provenance": {"status": "observed", "rater": "grok-build", "asOf": "2026-09-05", "rubric": "docs/RUBRIC.md"}}], "terrain": {"interpolation": {"method": "Inverse Distance Weighting (IDW)", "formula": "z(x,y) = sum(w_i * z_i) / sum(w_i), where w_i = 1 / d(p, p_i)^power", "default_power": 2.0, "smoothing_factor": 0.05}, "contours": {"method": "Marching Squares", "interval_units": 10.0, "levels": [50, 60, 70, 80, 90]}, "hillshade": {"azimuth_deg": 315.0, "altitude_deg": 45.0, "formula": "255.0 * ((cos(zenith) * cos(slope)) + (sin(zenith) * sin(slope) * cos(azimuth - aspect)))"}}, "schema": {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://space.hummbl.dev/api/space_schema.json", "title": "HUMMBL Space Schema", "description": "3D coordinate projection, mark scoring contract, and terrain boundary schema for HUMMBL Topology & Topography.", "type": "object", "required": ["space_point", "mark_contract", "bounds"], "properties": {"space_point": {"type": "object", "required": ["x", "y", "z"], "properties": {"x": {"type": "number", "description": "Composition - Decomposition"}, "y": {"type": "number", "description": "Perspective - Inversion"}, "z": {"type": "number", "description": "Topology Index"}}}, "mark_contract": {"type": "object", "required": ["id", "kind", "scores", "provenance"], "properties": {"id": {"type": "string"}, "kind": {"type": "string", "enum": ["repo", "organization", "agent", "corpus"]}, "scores": {"type": "object", "required": ["perspective", "inversion", "composition", "decomposition", "recursion", "systems"]}, "provenance": {"type": "object", "required": ["status", "rater", "asOf", "rubric"]}}}, "bounds": {"type": "object", "required": ["xMin", "xMax", "yMin", "yMax", "zMin", "zMax"]}}}}</script>
+  <script src="/app.js?v=cffc09ba2db8" defer></script>
 </body>
 </html>
