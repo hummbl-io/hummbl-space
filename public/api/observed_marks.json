@@ -14,7 +14,7 @@
     "computed": {
       "x": -20,
       "y": -12,
-      "topology_index": 74
+      "topology_index": 74.0
     },
     "provenance": {
       "status": "observed",
@@ -38,7 +38,7 @@
     "computed": {
       "x": -6,
       "y": 6,
-      "topology_index": 67
+      "topology_index": 68.2
     },
     "provenance": {
       "status": "observed",
@@ -62,7 +62,7 @@
     "computed": {
       "x": -4,
       "y": -4,
-      "topology_index": 72
+      "topology_index": 70.8
     },
     "provenance": {
       "status": "observed",
@@ -86,7 +86,7 @@
     "computed": {
       "x": -3,
       "y": 5,
-      "topology_index": 80
+      "topology_index": 80.0
     },
     "provenance": {
       "status": "observed",
