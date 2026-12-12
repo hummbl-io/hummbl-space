@@ -14,9 +14,9 @@
     },
     {
       "axis": "Z (Up / Elevation)",
-      "formula": "Topology Index = round(0.12*Perspective + 0.12*Inversion + 0.18*Composition + 0.18*Decomposition + 0.18*Recursion + 0.22*Systems)",
+      "formula": "Topology Index = round(0.12*P + 0.12*IN + 0.18*CO + 0.18*DE + 0.18*RE + 0.22*SY)",
       "range": "[0, 100]",
-      "interpretation": "Systemic dimensional maturity and topological elevation across the Base120 manifold."
+      "interpretation": "Canonical weighted composite (src/metrics.ts:topologyIndex) measuring systemic dimensional maturity across the Base120 manifold."
     }
   ],
   "families": [
@@ -26,5 +26,13 @@
     "decomposition",
     "recursion",
     "systems"
-  ]
+  ],
+  "weights": {
+    "perspective": 0.12,
+    "inversion": 0.12,
+    "composition": 0.18,
+    "decomposition": 0.18,
+    "recursion": 0.18,
+    "systems": 0.22
+  }
 }

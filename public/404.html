@@ -3,25 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#173b2d">
   <title>404 | HUMMBL Space</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
-    .box { max-width: 520px; padding: 2.5rem; background: #1e293b; border: 1px solid #334155; border-radius: 8px; text-align: center; }
-    h1 { font-size: 3rem; margin: 0; color: #34d399; }
-    p { color: #94a3b8; margin: 0.75rem 0 1.5rem; }
-    a { display: inline-block; margin: 0.25rem; padding: 0.5rem 1rem; background: #064e3b; color: #6ee7b7; border-radius: 5px; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-    a:hover { background: #065f46; }
-  </style>
+  <link rel="stylesheet" href="/styles.css?v=bac5b713f7e0">
 </head>
-<body>
-  <main class="box">
+<body class="not-found-body">
+  <main class="not-found-box">
     <h1>404</h1>
-    <p>That coordinate does not exist in HUMMBL space. Try one of these instead:</p>
-    <a href="/">Space Home</a>
-    <a href="/#catalog">Observed Marks</a>
-    <a href="/#calculator">Calculator</a>
-    <a href="/#schemas">Schemas</a>
-    <a href="/api/space_axes.json">Axes JSON</a>
+    <p>That coordinate does not exist in HUMMBL Space. Try one of these instead:</p>
+    <nav class="not-found-links" aria-label="Fallback navigation">
+      <a href="/">Space Home</a>
+      <a href="/#axes">Axes</a>
+      <a href="/#calculator">Calculator</a>
+      <a href="/#catalog">Catalog</a>
+      <a href="/#schemas">Schemas</a>
+      <a href="/api/observed_marks.json">Marks JSON</a>
+    </nav>
   </main>
 </body>
 </html>
