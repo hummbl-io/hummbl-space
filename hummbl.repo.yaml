@@ -3,7 +3,7 @@ schema: "hummbl-repo-manifest@0.1"
 repo:
   full_name: "hummbl-io/hummbl-space"
   name: "hummbl-space"
-  visibility: "private"
+  visibility: "public"
   default_branch: "main"
   status: "experimental"
 
@@ -35,5 +35,5 @@ docs:
 
 repository_settings:
   default_branch: "main"
-  visibility: "private"
+  visibility: "public"
   archived: false
