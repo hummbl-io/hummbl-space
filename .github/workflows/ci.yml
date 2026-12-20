@@ -27,3 +27,7 @@ jobs:
         run: npm run typecheck
       - name: Test
         run: npm test
+      - name: Check the generated Pages workflow
+        run: |
+          python3 tools/build_site.py
+          git diff --exit-code -- .github/workflows/deploy-pages.yml
